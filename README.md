@@ -1,38 +1,42 @@
-📌 About
 
-A modern online learning platform dedicated to providing educational resources and career opportunities. The site is completely free to join and has already assisted over 250k+ students worldwide.
+# 🎓 TOTC — Online Learning Platform
 
-📄 Pages
+A modern, responsive e-learning platform built with **React**, **TypeScript**, **Tailwind CSS**, and **Framer Motion (Motion)**. Features interactive course browsing, filterable content catalogs with pagination, authentication forms, and smooth reveal animations.
 
-Home — main landing page with a comprehensive overview of the platform
+---
 
-Login — authentication page with a secure login form
+## Tech Stack
 
-Sign Up — registration page with a user sign-up form
+- **Framework:** React 18+ (TypeScript)
+- **Styling:** Tailwind CSS
+- **Animations:** Motion (`motion/react`)
+- **Routing:** React Router DOM
+- **Build Tool:** Vite
 
-Courses — section featuring a catalog of available educational programs
+---
 
-Careers — section with up-to-date information on career growth and employment
+## Features
 
-✨ Features
+The application consists of **5 core pages**:
+1. **Home Page** — Hero section with animated stat cards, platform overview, and a call to action ("Join For Free").
+2. **Courses Page** — Catalog of available courses with prices and detailed descriptions.
+3. **Careers Page** — Job openings with requirements and an interactive **Apply Modal** (with a submitted state tracker).
+4. **Blog Page** — Articles list with author, views, excerpts, and a **Related Posts** section.
+5. **About Us Page** — Tab-based catalog (About, Course, Notes, Project, Podcast, Book, Review) with category filtering, **pagination**, and a "Show all / Show less" toggle.
 
-🎓 Proven success — trusted and used by over 250k+ assisted students
+### Authentication:
+- **Login** and **Sign Up** forms with input validation, error messages, and loading states.
 
-🆓 Accessible — 100% free to join and start learning with no hidden fees
+### Additional Highlights:
+- **Dynamic Filtering & Pagination:** Items are filtered by the active tab, the page resets on tab change, and Prev / Next / numbered controls handle navigation between pages.
+- **Fully Responsive:** Optimized for mobile phones, tablets, and desktop displays using Tailwind's fluid breakpoint system (`sm`, `md`, `lg`).
+- **Smooth Animations:** Scroll-triggered fade-ins, stagger effects, animated page transitions (`AnimatePresence`), and interactive hover feedback powered by `motion/react`.
+- **Reusable Components:** Shared `Navbar`, reveal-animation helpers (`Appear`, `Stagger`, `Item`), and typed data models.
 
-📱 Fully responsive — adapts seamlessly to all screen sizes (mobile, tablet, desktop)
+---
 
-🛠️ Tech Stack
+<img width="1895" height="901" alt="Снимок экрана 2026-11-04 143713" src="https://github.com/user-attachments/assets/95ddd64e-32f9-4de0-8e98-bdd77873de26" />
 
-React — component-based UI
+---
 
-React Router — declarative routing for single-page navigation
-
-Tailwind CSS — utility-first styling
-
-
-<img width="1901" height="902" alt="image" src="https://github.com/user-attachments/assets/7a0b5d0f-6416-4100-94da-cf6e1526e0d9" />
-
-
-[View online](https://onlineplatformreact.netlify.app/)
-
+[![Live Demo](https://img.shields.io/badge/demo-online-brightgreen?style=for-the-badge&logo=netlify)](https://eduplatformonline.netlify.app/)
