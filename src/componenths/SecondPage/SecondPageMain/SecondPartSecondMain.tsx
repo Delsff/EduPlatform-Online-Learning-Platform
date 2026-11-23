@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Item, press, Stagger } from '../../RevealAnimation';
+import { AnimatePresence, motion } from 'motion/react';
+import { ease, Item, press, smoothSpring, Stagger } from '../../RevealAnimation';
 import {
   ArticleCard,
   readingList,
@@ -9,10 +10,8 @@ import {
   type Category,
   type Article,
 } from './FirstPartSecondmain';
-import { AnimatePresence } from 'motion/react';
-import { motion } from 'motion/react';
 
-const relatedPosts: Post[] = [
+export const relatedPosts: Post[] = [
   {
     id: 1,
     img: 'Rectangle1.png',
@@ -35,7 +34,7 @@ const relatedPosts: Post[] = [
   },
   {
     id: 3,
-    img: 'Rectangle1.png',
+    img: 'download.jpg',
     title: 'How online mentors help students finish courses they start',
     author: 'Max',
     excerpt:
@@ -45,7 +44,7 @@ const relatedPosts: Post[] = [
   },
   {
     id: 4,
-    img: 'Group10.png',
+    img: 'boy.jpg',
     title: 'Five skills employers look for in remote team members',
     author: 'Sofia',
     excerpt:
@@ -102,7 +101,7 @@ const articles: Article[] = [
   },
   {
     id: 5,
-    img: 'Rectangle2.png',
+    img: 'docker.jpg',
     category: 'Cloud',
     duration: '2 Month',
     title: 'Docker and Kubernetes in Practice',
@@ -113,7 +112,7 @@ const articles: Article[] = [
   },
   {
     id: 6,
-    img: 'Group86.png',
+    img: 'software.jpg',
     category: 'Design',
     duration: '5 Weeks',
     title: 'Motion Design for the Web',
@@ -124,7 +123,7 @@ const articles: Article[] = [
   },
   {
     id: 7,
-    img: 'Group41.png',
+    img: 'strategie.jpg',
     category: 'Marketing',
     duration: '4 Weeks',
     title: 'Content Strategy that Converts',
@@ -135,7 +134,7 @@ const articles: Article[] = [
   },
   {
     id: 8,
-    img: 'Rectangle43.png',
+    img: 'data.jpg',
     category: 'Business',
     duration: '3 Month',
     title: 'Data-Driven Decision Making',
@@ -153,16 +152,16 @@ const PAGE_SIZE = 2;
 const ARTICLES_INITIAL = 4;
 
 const arrowClass =
-  'flex h-[45px] w-[45px] shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#49BBBD] text-[22px] text-white transition-colors hover:bg-[#3aa5a7] disabled:cursor-default disabled:bg-[#49BBBD80] sm:h-[50px] sm:w-[50px]';
+  'flex h-[45px] w-[45px] shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#49BBBD] text-[22px] text-white transition-colors duration-200 hover:bg-[#3aa5a7] disabled:cursor-default disabled:bg-[#49BBBD80] sm:h-[50px] sm:w-[50px]';
 
 export const SecondPageMain = () => {
   const [page, setPage] = useState(0);
-  const [showAllRelated, setShowRelated] = useState(false);
+  const [showAllRelated, setShowAllRelated] = useState(false);
+
   const pages = Math.ceil(relatedPosts.length / PAGE_SIZE);
   const relatedVisible = showAllRelated
     ? relatedPosts
     : relatedPosts.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
-
   const [category, setCategory] = useState<'All' | Category>('All');
   const [showAllArticles, setShowAllArticles] = useState(false);
   const filtered = useMemo(
@@ -179,7 +178,6 @@ export const SecondPageMain = () => {
           as='p'
           className='mb-6 max-w-2xl text-center font-[Poppins] text-[16px] text-[#696984] sm:text-left'
         >
-          {' '}
           Hand-picked stories on learning, careers and technology, updated every week by our
           editors.
         </Item>
@@ -191,35 +189,40 @@ export const SecondPageMain = () => {
               src={imgPath(r.img)}
               alt={r.alt}
               loading='lazy'
-              whileHover={{ y: -6, scale: 1.02 }}
-              className='h-auto w-full max-w-[280px] cursor-pointer object-contain'
+              whileHover={{ y: -5, scale: 1.02, transition: smoothSpring }}
+              whileTap={{ scale: 0.98 }}
+              className='h-auto w-full max-w-[280px] cursor-pointer rounded-xl object-contain transition-shadow duration-300 hover:shadow-lg'
             />
           ))}
         </div>
       </Stagger>
-      <Stagger
-        as='section'
-        amount={0.1}
-        className='mt-16 w-full rounded-2xl bg-[#bfd7f0] px-4 pb-12 sm:mt-24 sm:px-8'
+      <motion.section
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.1 }}
+        transition={{ duration: 0.55, ease }}
+        className='mt-16 w-full rounded-2xl bg-[#bfd7f0] px-4 pb-12 shadow-sm sm:mt-24 sm:px-8'
       >
-        <SectionHeader
-          title='Related Blog'
-          action={{
-            label: showAllRelated ? 'Show less' : 'See all',
-            expanded: showAllRelated,
-            onClick: () => {
-              setShowRelated((s) => !s);
-              setPage(0);
-            },
-          }}
-        />
+        <Stagger trigger='load' stagger={0.08} delay={0.12}>
+          <SectionHeader
+            title='Related Blog'
+            action={{
+              label: showAllRelated ? 'Show less' : 'See all',
+              expanded: showAllRelated,
+              onClick: () => {
+                setShowAllRelated((s) => !s);
+                setPage(0);
+              },
+            }}
+          />
+        </Stagger>
         <AnimatePresence mode='wait' initial={false}>
           <Stagger
             key={showAllRelated ? 'all' : `page-${page}`}
             trigger='load'
-            stagger={0.1}
+            stagger={0.08}
             delay={0}
-            exit={{ opacity: 0, transition: { duration: 0.2 } }}
+            exit={{ opacity: 0, y: -8, transition: { duration: 0.18, ease } }}
             className='grid grid-cols-1 items-stretch justify-items-center gap-8 lg:grid-cols-2'
           >
             {relatedVisible.map((p) => (
@@ -228,8 +231,14 @@ export const SecondPageMain = () => {
           </Stagger>
         </AnimatePresence>
         {!showAllRelated && (
-          <Item className='mt-8 flex items-center justify-center gap-4 sm:justify-end'>
-            <span className='mr-2 font-[Poppins] text-[14px] text-[#2F327D]'>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.4, delay: 0.15, ease }}
+            className='mt-8 flex items-center justify-center gap-4 sm:justify-end'
+          >
+            <span className='mr-2 font-[Poppins] text-[14px] font-medium text-[#2F327D]'>
               {page + 1} / {pages}
             </span>
             <motion.button
@@ -240,7 +249,6 @@ export const SecondPageMain = () => {
               aria-label='Previous posts'
               className={arrowClass}
             >
-              {' '}
               ‹
             </motion.button>
             <motion.button
@@ -251,12 +259,11 @@ export const SecondPageMain = () => {
               aria-label='Next posts'
               className={arrowClass}
             >
-              {' '}
               ›
             </motion.button>
-          </Item>
+          </motion.div>
         )}
-      </Stagger>
+      </motion.section>
       <section className='mt-16 w-full sm:mt-24'>
         <Stagger amount={0.1}>
           <SectionHeader
@@ -272,30 +279,44 @@ export const SecondPageMain = () => {
             }
           />
           <Item className='mb-8 flex flex-wrap gap-3' role='tablist'>
-            {categories.map((c) => (
-              <button
-                key={c}
-                type='button'
-                role='tab'
-                aria-selected={category === c}
-                onClick={() => {
-                  setCategory(c);
-                  setShowAllArticles(false);
-                }}
-                className={`cursor-pointer rounded-full px-5 py-2 font-[Poppins] text-[15px] font-medium transition-colors ${category === c ? 'bg-[#49BBBD] text-white' : 'bg-white text-[#2F327D] shadow-md hover:bg-[#bfd7f0]'}`}
-              >
-                {c}
-              </button>
-            ))}
+            {categories.map((c) => {
+              const isActive = category === c;
+              return (
+                <button
+                  key={c}
+                  type='button'
+                  role='tab'
+                  aria-selected={isActive}
+                  onClick={() => {
+                    setCategory(c);
+                    setShowAllArticles(false);
+                  }}
+                  className={`relative cursor-pointer rounded-full px-5 py-2 font-[Poppins] text-[15px] font-medium transition-colors duration-200 ${
+                    isActive
+                      ? 'text-white'
+                      : 'bg-white text-[#2F327D] shadow-sm hover:bg-[#bfd7f0]/50'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId='active-category-pill'
+                      transition={smoothSpring}
+                      className='absolute inset-0 rounded-full bg-[#49BBBD] shadow-md'
+                    />
+                  )}
+                  <span className='relative z-10'>{c}</span>
+                </button>
+              );
+            })}
           </Item>
         </Stagger>
-        <AnimatePresence mode='wait' initial={false}>
+        <AnimatePresence mode='wait'>
           <Stagger
             key={`${category}-${showAllArticles}`}
             trigger='load'
-            stagger={0.08}
+            stagger={0.07}
             delay={0}
-            exit={{ opacity: 0, transition: { duration: 0.2 } }}
+            exit={{ opacity: 0, y: -10, transition: { duration: 0.2, ease } }}
             className='grid grid-cols-1 items-stretch justify-items-center gap-6 sm:grid-cols-2 lg:grid-cols-4'
           >
             {articlesVisible.map((a) => (

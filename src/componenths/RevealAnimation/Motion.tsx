@@ -143,9 +143,3 @@ export const FloatingImage = ({
     className={className}
   />
 );
-
-export const press = {
-  button: { whileHover: { scale: 1.05 }, whileTap: { scale: 0.95 } },
-  icon: { whileHover: { scale: 1.1 }, whileTap: { scale: 0.9 } },
-  card: { whileHover: { y: -4 } },
-} as const;

@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Stagger, Item, press } from '../RevealAnimation';
 import { RelatedCard, SectionHeader } from '../SecondPage/SecondPageMain/FirstPartSecondmain';
-import { relatedPosts } from '../constants/constants';
+import { relatedPosts } from '../SecondPage/SecondPageMain/SecondPartSecondMain';
+import { ease } from '../RevealAnimation';
 
 const PAGE_SIZE = 2;
 const tags = ['Affordable', 'Stunning', 'Making', 'Madbrains'];
@@ -22,7 +23,6 @@ export const BlogMain = () => {
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [showAll, setShowAll] = useState(false);
-
   const filtered = useMemo(
     () =>
       activeTag ? relatedPosts.filter((p) => tagsById[p.id]?.includes(activeTag)) : relatedPosts,
@@ -119,33 +119,38 @@ export const BlogMain = () => {
           </motion.button>
         </Item>
       </Stagger>
-      <Stagger
-        as='section'
-        amount={0.1}
-        className='mt-12 w-full rounded-2xl bg-[#bfd7f0] px-4 pb-12 sm:px-8'
+      <motion.section
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.1 }}
+        transition={{ duration: 0.55, ease }}
+        className='mt-12 w-full rounded-2xl bg-[#bfd7f0] px-4 pb-12 shadow-sm sm:px-8'
       >
-        <SectionHeader
-          title='Related Blog'
-          action={
-            filtered.length > PAGE_SIZE
-              ? {
-                  label: showAll ? 'Show less' : 'See all',
-                  expanded: showAll,
-                  onClick: () => {
-                    setShowAll((s) => !s);
-                    setPage(0);
-                  },
-                }
-              : undefined
-          }
-        />
+        <Stagger trigger='load' stagger={0.08} delay={0.1}>
+          <SectionHeader
+            title='Related Blog'
+            action={
+              filtered.length > PAGE_SIZE
+                ? {
+                    label: showAll ? 'Show less' : 'See all',
+                    expanded: showAll,
+                    onClick: () => {
+                      setShowAll((s) => !s);
+                      setPage(0);
+                    },
+                  }
+                : undefined
+            }
+          />
+        </Stagger>
+
         <AnimatePresence mode='wait' initial={false}>
           {visible.length === 0 ? (
             <motion.p
-              key='empty'
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              key={`empty-${activeTag}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0, transition: { duration: 0.25, ease } }}
+              exit={{ opacity: 0, y: -8, transition: { duration: 0.16, ease } }}
               className='py-10 text-center font-[Poppins] text-[#2F327D]'
             >
               No posts for “{activeTag}” yet.
@@ -154,9 +159,9 @@ export const BlogMain = () => {
             <Stagger
               key={`${activeTag}-${showAll ? 'all' : page}`}
               trigger='load'
-              stagger={0.1}
+              stagger={0.08}
               delay={0}
-              exit={{ opacity: 0, transition: { duration: 0.2 } }}
+              exit={{ opacity: 0, y: -8, transition: { duration: 0.18, ease } }}
               className='grid grid-cols-1 items-stretch justify-items-center gap-8 lg:grid-cols-2'
             >
               {visible.map((p) => (
@@ -166,8 +171,14 @@ export const BlogMain = () => {
           )}
         </AnimatePresence>
         {!showAll && filtered.length > PAGE_SIZE && (
-          <Item className='mt-8 flex items-center justify-center gap-4 sm:justify-end'>
-            <span className='mr-2 font-[Poppins] text-[14px] text-[#2F327D]'>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.4, delay: 0.15, ease }}
+            className='mt-8 flex items-center justify-center gap-4 sm:justify-end'
+          >
+            <span className='mr-2 font-[Poppins] text-[14px] font-medium text-[#2F327D]'>
               {page + 1} / {pages}
             </span>
             <motion.button
@@ -190,9 +201,9 @@ export const BlogMain = () => {
             >
               ›
             </motion.button>
-          </Item>
+          </motion.div>
         )}
-      </Stagger>
+      </motion.section>
     </div>
   );
 };

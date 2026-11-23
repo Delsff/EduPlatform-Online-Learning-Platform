@@ -92,9 +92,9 @@ const testimonials: Testimonial[] = [
   },
   {
     id: 2,
-    name: 'Jane Doe',
+    name: 'John Conor',
     role: 'Teacher',
-    avatar: '/imgMainSecond/MaskGroup.png',
+    avatar: '/imgMainSecond/studentwithbooks.jpg',
     review:
       'Teaching online has never been this seamless. Managing class rosters, assignments, and live discussions all in one clean space has transformed my workflow!',
     rating: 5,
@@ -173,7 +173,7 @@ export const ThreeMain: React.FC = () => {
               <img
                 src={currentTestimonial.avatar}
                 alt='Student'
-                className='w-full rounded-2xl object-contain transition-all duration-300'
+                className='aspect-4/5 w-full rounded-2xl object-cover object-top transition-all duration-300'
               />
               <Item
                 as='button'

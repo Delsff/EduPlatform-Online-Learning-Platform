@@ -156,21 +156,34 @@ const CourseRow = ({ icon, title, description, books, detail, last }: Row) => {
 };
 
 export const SecondMain: React.FC = () => (
-  <Stagger
+  <section
     style={{ backgroundImage: 'url(/imgMainSecond/Rectangle12.png)' }}
     className='mx-auto mt-12 w-full overflow-hidden rounded-br-lg bg-cover bg-center bg-no-repeat px-4 py-8 lg:px-8'
   >
-    <Item variant='up' className='mx-auto mb-8 flex max-w-[1520px] flex-col gap-2.5 text-left'>
-      <h1 className='font-[Roboto] text-2xl font-bold text-[#2F327D] md:text-4xl'>
+    <Stagger
+      stagger={0.1}
+      delay={0.05}
+      amount={0.3}
+      className='mx-auto mb-8 flex max-w-[1520px] flex-col gap-2.5 text-left'
+    >
+      <Item
+        as='h1'
+        variant='up'
+        className='font-[Roboto] text-2xl font-bold text-[#2F327D] md:text-4xl'
+      >
         Explore Courses
-      </h1>
-      <p className='max-w-3xl font-[Roboto] text-sm font-medium text-[#696984] md:text-xl'>
+      </Item>
+      <Item
+        as='p'
+        variant='up'
+        className='max-w-3xl font-[Roboto] text-sm font-medium text-[#696984] md:text-xl'
+      >
         Choose from hundreds of lessons across design, languages and technology. Learn at your own
         pace with expert mentors, practical projects and progress tracking.
-      </p>
-    </Item>
+      </Item>
+    </Stagger>
     {rows.map((row, i) => (
       <CourseRow key={`${row.title}-${i}`} {...row} />
     ))}
-  </Stagger>
+  </section>
 );
