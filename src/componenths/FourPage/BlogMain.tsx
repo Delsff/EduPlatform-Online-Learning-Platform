@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { Stagger, Item, press } from '../RevealAnimation';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useInView } from 'motion/react';
+import { Stagger, Item, press, fade, gridV, cardV, fadeLeft } from '../RevealAnimation';
 import { RelatedCard, SectionHeader } from '../SecondPage/SecondPageMain/FirstPartSecondmain';
 import { relatedPosts } from '../SecondPage/SecondPageMain/SecondPartSecondMain';
 import { ease } from '../RevealAnimation';
@@ -37,6 +37,17 @@ export const BlogMain = () => {
     setActiveTag((t) => (t === tag ? null : tag));
     setPage(0);
   };
+  const sectionRef = useRef<HTMLElement>(null);
+  const inView = useInView(sectionRef, { once: true, amount: 0.15 });
+  const state = inView ? 'show' : 'hidden';
+  const revealed = useRef(false);
+  useEffect(() => {
+    if (!inView) return;
+    const t = setTimeout(() => {
+      revealed.current = true;
+    }, 1800);
+    return () => clearTimeout(t);
+  }, [inView]);
   return (
     <div className='mx-auto flex max-w-7xl flex-col px-4 pb-12 sm:px-6 lg:px-8'>
       <Stagger as='section' trigger='load' stagger={0.1} delay={0.1}>
@@ -120,13 +131,14 @@ export const BlogMain = () => {
         </Item>
       </Stagger>
       <motion.section
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.55, ease }}
+        ref={sectionRef}
+        variants={fade}
+        custom={0}
+        initial='hidden'
+        animate={state}
         className='mt-12 w-full rounded-2xl bg-[#bfd7f0] px-4 pb-12 shadow-sm sm:px-8'
       >
-        <Stagger trigger='load' stagger={0.08} delay={0.1}>
+        <motion.div variants={fadeLeft} custom={0.15} initial='hidden' animate={state}>
           <SectionHeader
             title='Related Blog'
             action={
@@ -142,8 +154,7 @@ export const BlogMain = () => {
                 : undefined
             }
           />
-        </Stagger>
-
+        </motion.div>
         <AnimatePresence mode='wait' initial={false}>
           {visible.length === 0 ? (
             <motion.p
@@ -156,51 +167,63 @@ export const BlogMain = () => {
               No posts for “{activeTag}” yet.
             </motion.p>
           ) : (
-            <Stagger
+            <motion.div
               key={`${activeTag}-${showAll ? 'all' : page}`}
-              trigger='load'
-              stagger={0.08}
-              delay={0}
-              exit={{ opacity: 0, y: -8, transition: { duration: 0.18, ease } }}
+              variants={gridV}
+              initial='hidden'
+              animate={state}
+              exit='exit'
               className='grid grid-cols-1 items-stretch justify-items-center gap-8 lg:grid-cols-2'
             >
               {visible.map((p) => (
-                <RelatedCard key={p.id} post={p} />
+                <motion.div key={p.id} variants={cardV} className='flex w-full justify-center'>
+                  <RelatedCard post={p} />
+                </motion.div>
               ))}
-            </Stagger>
+            </motion.div>
           )}
         </AnimatePresence>
         {!showAll && filtered.length > PAGE_SIZE && (
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, delay: 0.15, ease }}
+            variants={fade}
+            custom={revealed.current ? 0.1 : 0.85}
+            initial='hidden'
+            animate={state}
             className='mt-8 flex items-center justify-center gap-4 sm:justify-end'
           >
-            <span className='mr-2 font-[Poppins] text-[14px] font-medium text-[#2F327D]'>
-              {page + 1} / {pages}
-            </span>
-            <motion.button
-              type='button'
-              {...(page === 0 ? {} : press.icon)}
-              onClick={() => setPage((p) => Math.max(0, p - 1))}
-              disabled={page === 0}
-              aria-label='Previous posts'
-              className={arrowClass}
-            >
-              ‹
-            </motion.button>
-            <motion.button
-              type='button'
-              {...(page === pages - 1 ? {} : press.icon)}
-              onClick={() => setPage((p) => Math.min(pages - 1, p + 1))}
-              disabled={page === pages - 1}
-              aria-label='Next posts'
-              className={arrowClass}
-            >
-              ›
-            </motion.button>
+            {!showAll && filtered.length > PAGE_SIZE && (
+              <motion.div
+                variants={fade}
+                custom={revealed.current ? 0.1 : 0.85}
+                initial='hidden'
+                animate={state}
+                className='mt-8 flex items-center justify-center gap-4 sm:justify-end'
+              >
+                <span className='mr-2 font-[Poppins] text-[14px] font-medium text-[#2F327D]'>
+                  {page + 1} / {pages}
+                </span>
+                <motion.button
+                  type='button'
+                  {...(page === 0 ? {} : press.icon)}
+                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                  disabled={page === 0}
+                  aria-label='Previous posts'
+                  className={arrowClass}
+                >
+                  ‹
+                </motion.button>
+                <motion.button
+                  type='button'
+                  {...(page === pages - 1 ? {} : press.icon)}
+                  onClick={() => setPage((p) => Math.min(pages - 1, p + 1))}
+                  disabled={page === pages - 1}
+                  aria-label='Next posts'
+                  className={arrowClass}
+                >
+                  ›
+                </motion.button>
+              </motion.div>
+            )}
           </motion.div>
         )}
       </motion.section>

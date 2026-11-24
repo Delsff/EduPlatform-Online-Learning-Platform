@@ -1,6 +1,16 @@
 import { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { ease, Item, press, smoothSpring, Stagger } from '../../RevealAnimation';
+import { motion } from 'motion/react';
+import {
+  Item,
+  press,
+  smoothSpring,
+  Stagger,
+  fade,
+  gridV,
+  cardV,
+  viewportOnce,
+  easeSoft,
+} from '../../RevealAnimation';
 import {
   ArticleCard,
   readingList,
@@ -157,13 +167,14 @@ const arrowClass =
 export const SecondPageMain = () => {
   const [page, setPage] = useState(0);
   const [showAllRelated, setShowAllRelated] = useState(false);
+  const [category, setCategory] = useState<'All' | Category>('All');
+  const [showAllArticles, setShowAllArticles] = useState(false);
 
   const pages = Math.ceil(relatedPosts.length / PAGE_SIZE);
   const relatedVisible = showAllRelated
     ? relatedPosts
     : relatedPosts.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
-  const [category, setCategory] = useState<'All' | Category>('All');
-  const [showAllArticles, setShowAllArticles] = useState(false);
+
   const filtered = useMemo(
     () => (category === 'All' ? articles : articles.filter((a) => a.category === category)),
     [category],
@@ -197,13 +208,19 @@ export const SecondPageMain = () => {
         </div>
       </Stagger>
       <motion.section
-        initial={{ opacity: 0, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.55, ease }}
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={viewportOnce}
+        transition={{ duration: 0.8, ease: easeSoft }}
         className='mt-16 w-full rounded-2xl bg-[#bfd7f0] px-4 pb-12 shadow-sm sm:mt-24 sm:px-8'
       >
-        <Stagger trigger='load' stagger={0.08} delay={0.12}>
+        <motion.div
+          variants={fade}
+          custom={0.1}
+          initial='hidden'
+          whileInView='show'
+          viewport={viewportOnce}
+        >
           <SectionHeader
             title='Related Blog'
             action={{
@@ -215,27 +232,29 @@ export const SecondPageMain = () => {
               },
             }}
           />
-        </Stagger>
-        <AnimatePresence mode='wait' initial={false}>
-          <Stagger
-            key={showAllRelated ? 'all' : `page-${page}`}
-            trigger='load'
-            stagger={0.08}
-            delay={0}
-            exit={{ opacity: 0, y: -8, transition: { duration: 0.18, ease } }}
-            className='grid grid-cols-1 items-stretch justify-items-center gap-8 lg:grid-cols-2'
-          >
-            {relatedVisible.map((p) => (
-              <RelatedCard key={p.id} post={p} />
-            ))}
-          </Stagger>
-        </AnimatePresence>
+        </motion.div>
+        <motion.div
+          key={showAllRelated ? 'all' : `page-${page}`}
+          variants={gridV}
+          custom={0.2}
+          initial='hidden'
+          whileInView='show'
+          viewport={viewportOnce}
+          className='grid grid-cols-1 items-stretch justify-items-center gap-8 lg:grid-cols-2'
+        >
+          {relatedVisible.map((p) => (
+            <motion.div key={p.id} variants={cardV} className='flex w-full justify-center'>
+              <RelatedCard post={p} />
+            </motion.div>
+          ))}
+        </motion.div>
         {!showAllRelated && (
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, delay: 0.15, ease }}
+            variants={fade}
+            custom={0.3}
+            initial='hidden'
+            whileInView='show'
+            viewport={viewportOnce}
             className='mt-8 flex items-center justify-center gap-4 sm:justify-end'
           >
             <span className='mr-2 font-[Poppins] text-[14px] font-medium text-[#2F327D]'>
@@ -265,7 +284,13 @@ export const SecondPageMain = () => {
         )}
       </motion.section>
       <section className='mt-16 w-full sm:mt-24'>
-        <Stagger amount={0.1}>
+        <motion.div
+          variants={fade}
+          custom={0.1}
+          initial='hidden'
+          whileInView='show'
+          viewport={viewportOnce}
+        >
           <SectionHeader
             title='Marketing Articles'
             action={
@@ -278,7 +303,7 @@ export const SecondPageMain = () => {
                 : undefined
             }
           />
-          <Item className='mb-8 flex flex-wrap gap-3' role='tablist'>
+          <div className='mb-8 flex flex-wrap gap-3' role='tablist'>
             {categories.map((c) => {
               const isActive = category === c;
               return (
@@ -308,22 +333,23 @@ export const SecondPageMain = () => {
                 </button>
               );
             })}
-          </Item>
-        </Stagger>
-        <AnimatePresence mode='wait'>
-          <Stagger
-            key={`${category}-${showAllArticles}`}
-            trigger='load'
-            stagger={0.07}
-            delay={0}
-            exit={{ opacity: 0, y: -10, transition: { duration: 0.2, ease } }}
-            className='grid grid-cols-1 items-stretch justify-items-center gap-6 sm:grid-cols-2 lg:grid-cols-4'
-          >
-            {articlesVisible.map((a) => (
-              <ArticleCard key={a.id} a={a} />
-            ))}
-          </Stagger>
-        </AnimatePresence>
+          </div>
+        </motion.div>
+        <motion.div
+          key={`${category}-${showAllArticles}`}
+          variants={gridV}
+          custom={0.1}
+          initial='hidden'
+          whileInView='show'
+          viewport={viewportOnce}
+          className='grid grid-cols-1 items-stretch justify-items-center gap-6 sm:grid-cols-2 lg:grid-cols-4'
+        >
+          {articlesVisible.map((a) => (
+            <motion.div key={a.id} variants={cardV} className='flex h-full w-full justify-center'>
+              <ArticleCard a={a} />
+            </motion.div>
+          ))}
+        </motion.div>
       </section>
     </div>
   );

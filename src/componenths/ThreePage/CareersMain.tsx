@@ -338,7 +338,7 @@ export const CareersMain = () => {
           >
             <div>
               <img
-                src='/imgSecondpage/Group10.png'
+                src='/imgThreePage/creator.jpg'
                 alt='Become a Course Creator'
                 className='w-full h-auto object-contain max-h-[200px] sm:max-h-[220px] mx-auto mb-4'
               />

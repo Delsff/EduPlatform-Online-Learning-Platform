@@ -2,6 +2,39 @@ import { type Transition } from 'motion/react';
 
 export const ease = [0.16, 1, 0.3, 1] as const;
 
+export const easeSoft = [0.22, 1, 0.36, 1] as const;
+
+export const fade = {
+  hidden: { opacity: 0, y: 24 },
+  show: (delay: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.8, ease: easeSoft, delay },
+  }),
+};
+
+export const gridV = {
+  hidden: {},
+  show: (delay: number = 0) => ({
+    transition: { staggerChildren: 0.12, delayChildren: delay },
+  }),
+};
+
+export const cardV = {
+  hidden: { opacity: 0, y: 32 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.8, ease: easeSoft },
+  },
+};
+
+export const viewportOnce = {
+  once: true,
+  amount: 0.15,
+  margin: '0px 0px -60px 0px',
+} as const;
+
 export const smoothSpring: Transition = {
   type: 'spring',
   stiffness: 210,
