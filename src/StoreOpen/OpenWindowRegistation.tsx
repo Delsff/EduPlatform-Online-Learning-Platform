@@ -1,6 +1,6 @@
 import { useToggleWindow } from '../store/Window';
 import FormRegistr from '../validateForm/FormRegistr';
-import { ModalShell } from '../componenths/Modal/ModalShell';
+import { ModalShell } from '../components/Modal/ModalShell';
 type ButtonProps = {
   variant?: 'light' | 'dark';
 };

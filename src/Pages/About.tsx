@@ -1,5 +1,5 @@
-import { Footer } from '../componenths/firstPage/Footer';
-import { AboutBooks } from '../componenths/FivePage/AboutBooks';
+import { Footer } from '../components/firstPage/Footer';
+import { AboutBooks } from '../components/FivePage/AboutBooks';
 
 export const About = () => {
   return (

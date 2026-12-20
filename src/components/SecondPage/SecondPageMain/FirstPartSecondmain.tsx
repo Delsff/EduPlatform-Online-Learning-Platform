@@ -81,7 +81,7 @@ export const RelatedCard = ({ post }: { post: Post }) => {
       as='article'
       variant='up'
       {...press.card}
-      className='group flex h-full w-full max-w-[640px] flex-col justify-between rounded-xl bg-white p-5 shadow-md transition-shadow duration-300 hover:shadow-xl sm:p-6'
+      className='group flex w-full max-w-[640px] flex-col justify-between self-start rounded-xl bg-white p-5 shadow-md transition-shadow duration-300 hover:shadow-xl sm:p-6'
     >
       <div className='flex flex-col items-center text-center sm:items-start sm:text-left'>
         <div className='mb-4 w-full overflow-hidden rounded-lg'>

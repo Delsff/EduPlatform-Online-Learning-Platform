@@ -1,9 +1,12 @@
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ToggleRegistr } from '../StoreOpen/ToggleWindow';
-import { Stagger, Item, Appear, press } from '../componenths/RevealAnimation';
+import { Stagger, Item, Appear, press } from '../components/RevealAnimation';
+import { useRegister } from '../hooks/useAuth';
+import { useToggleWindow } from '../store/Window';
+import { PasswordInput } from './PasswordInput';
 
 type FormDataRegistr = {
   email: string;
@@ -37,9 +40,19 @@ export default function FormRegistr() {
     reset,
   } = useForm<FormDataRegistr>({ resolver: yupResolver(schem) });
 
+  const { mutate, isPending, error } = useRegister();
+  const { closeWindow } = useToggleWindow();
+  const [remember, setRemember] = useState(true);
   const onSubmit: SubmitHandler<FormDataRegistr> = (data) => {
-    console.log(data);
-    reset();
+    mutate(
+      { ...data, remember },
+      {
+        onSuccess: () => {
+          reset();
+          closeWindow();
+        },
+      },
+    );
   };
 
   useEffect(() => {
@@ -50,6 +63,7 @@ export default function FormRegistr() {
     <>
       <Stagger
         as='form'
+        trigger='load'
         stagger={0.08}
         onSubmit={handleSubmit(onSubmit)}
         className='mx-auto flex w-full max-w-[420px] flex-col items-center px-4 sm:items-stretch sm:px-0'
@@ -64,7 +78,6 @@ export default function FormRegistr() {
         <Item as='div' variant='up' className='mt-4 flex w-full justify-center'>
           <ToggleRegistr />
         </Item>
-
         <Item
           as='p'
           variant='up'
@@ -110,9 +123,8 @@ export default function FormRegistr() {
               </p>
             )}
           </div>
-          <input
-            type='password'
-            {...register('password')}
+          <PasswordInput
+            registration={register('password')}
             placeholder='Enter your password'
             className='h-12 w-full rounded-full border border-[#49BBBD] px-6 text-[15px] outline-none transition-colors focus:border-[#3EA5A6]'
           />
@@ -123,7 +135,12 @@ export default function FormRegistr() {
           className='my-5 flex w-full flex-wrap items-center justify-between gap-2 font-[Poppins] text-sm'
         >
           <label className='flex cursor-pointer select-none items-center gap-2'>
-            <input type='checkbox' className='h-4 w-4 cursor-pointer accent-[#49BBBD]' />
+            <input
+              type='checkbox'
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              className='h-4 w-4 cursor-pointer accent-[#49BBBD]'
+            />
             Remember me
           </label>
           <a href='#' className='text-[#49BBBD] hover:underline'>
@@ -131,13 +148,23 @@ export default function FormRegistr() {
           </a>
         </Item>
         <Appear as='div' variant='up' className='flex w-full flex-col sm:items-end'>
+          {error && (
+            <Item
+              as='p'
+              variant='up'
+              className='mb-3 w-full text-center font-[Poppins] text-sm text-[red]'
+            >
+              {error.message}
+            </Item>
+          )}
           <Item
             as='button'
             type='submit'
             {...press.button}
-            className='h-12 w-full cursor-pointer rounded-full bg-[#49BBBD] font-[Poppins] text-lg font-medium text-white shadow-md transition-all hover:bg-[#3EA5A6] sm:w-[180px]'
+            disabled={isPending}
+            className='h-12 w-full cursor-pointer rounded-full bg-[#49BBBD] font-[Poppins] text-lg font-medium text-white shadow-md transition-colors hover:bg-[#3EA5A6] sm:w-[180px] disabled:opacity-60'
           >
-            Register
+            {isPending ? 'Registering...' : 'Register'}
           </Item>
         </Appear>
       </Stagger>

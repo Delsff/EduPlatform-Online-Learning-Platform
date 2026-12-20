@@ -1,6 +1,6 @@
-import { Footer } from '../componenths/firstPage/Footer';
-import { BlogHeader } from '../componenths/FourPage/BlogHeader';
-import { BlogMain } from '../componenths/FourPage/BlogMain';
+import { Footer } from '../components/firstPage/Footer';
+import { BlogHeader } from '../components/FourPage/BlogHeader';
+import { BlogMain } from '../components/FourPage/BlogMain';
 
 export const Blog = () => {
   return (

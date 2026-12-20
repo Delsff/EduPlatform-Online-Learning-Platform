@@ -1,6 +1,6 @@
-import { Footer } from '../componenths/firstPage/Footer';
-import { CareersHeader } from '../componenths/ThreePage/CareersHeader';
-import { CareersMain } from '../componenths/ThreePage/CareersMain';
+import { Footer } from '../components/firstPage/Footer';
+import { CareersHeader } from '../components/ThreePage/CareersHeader';
+import { CareersMain } from '../components/ThreePage/CareersMain';
 
 export const Careers = () => {
   return (

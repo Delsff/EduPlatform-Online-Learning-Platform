@@ -1,29 +1,22 @@
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useEffect } from 'react';
 import { ToggleLogin } from '../StoreOpen/ToggleWindow';
-import { Stagger, Item, Appear, press } from '../componenths/RevealAnimation';
+import { Stagger, Item, Appear, press } from '../components/RevealAnimation';
+import { useLogin } from '../hooks/useAuth';
+import { useToggleWindow } from '../store/Window';
+import { useEffect, useState } from 'react';
+import { PasswordInput } from './PasswordInput';
 
 type FormData = {
-  name: string;
+  email: string;
   password: string;
 };
 
 export const schem = yup
   .object({
-    name: yup
-      .string()
-      .required('This field is required')
-      .min(4, 'The name must be at least 4 letters'),
-    password: yup
-      .string()
-      .required('This field is required')
-      .min(8, 'The password must be at least 8 characters')
-      .matches(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
-        'Password must contain at least one uppercase letter, one lowercase letter, one number and one special character',
-      ),
+    email: yup.string().required('This field is required').email('Invalid email'),
+    password: yup.string().required('This field is required'),
   })
   .required();
 
@@ -35,10 +28,22 @@ export default function FormLogin() {
     reset,
   } = useForm<FormData>({ resolver: yupResolver(schem) });
 
+  const { mutate, isPending, error } = useLogin();
+  const { closeWindow } = useToggleWindow();
+  const [remember, setRemember] = useState(true);
+
   const onSubmit: SubmitHandler<FormData> = (data) => {
-    console.log(data);
-    reset();
+    mutate(
+      { ...data, remember },
+      {
+        onSuccess: () => {
+          reset();
+          closeWindow();
+        },
+      },
+    );
   };
+
   useEffect(() => {
     reset();
   }, [reset]);
@@ -47,6 +52,7 @@ export default function FormLogin() {
     <>
       <Stagger
         as='form'
+        trigger='load'
         stagger={0.08}
         onSubmit={handleSubmit(onSubmit)}
         className='mx-auto flex w-full max-w-[420px] flex-col items-center px-4 sm:items-stretch sm:px-0'
@@ -70,16 +76,16 @@ export default function FormLogin() {
         </Item>
         <Item as='div' variant='up' className='mt-6 flex w-full flex-col gap-1.5 text-left'>
           <div className='flex flex-wrap items-center justify-between gap-2'>
-            <h5 className='font-medium text-[15px] text-[#2F327D]'>User Name:</h5>
-            {errors.name && (
-              <p className='font-[Poppins] text-xs text-[red]'>{errors.name.message}</p>
+            <h5 className='font-medium text-[15px] text-[#2F327D]'>Email Address:</h5>
+            {errors.email && (
+              <p className='font-[Poppins] text-xs text-[red]'>{errors.email.message}</p>
             )}
           </div>
           <input
-            id='name'
-            type='text'
-            {...register('name')}
-            placeholder='Enter your User Name'
+            id='email'
+            type='email'
+            {...register('email')}
+            placeholder='Enter your Email Address'
             className='h-[54px] w-full rounded-full border border-[#49BBBD] px-6 text-[15px] outline-none transition-colors focus:border-[#3EA5A6]'
           />
         </Item>
@@ -92,9 +98,8 @@ export default function FormLogin() {
               </p>
             )}
           </div>
-          <input
-            type='password'
-            {...register('password')}
+          <PasswordInput
+            registration={register('password')}
             placeholder='Enter your password'
             className='h-[54px] w-full rounded-full border border-[#49BBBD] px-6 text-[15px] outline-none transition-colors focus:border-[#3EA5A6]'
           />
@@ -105,7 +110,12 @@ export default function FormLogin() {
           className='my-6 flex w-full flex-wrap items-center justify-between gap-2 font-[Poppins] text-sm'
         >
           <label className='flex cursor-pointer select-none items-center gap-2'>
-            <input type='checkbox' className='h-4 w-4 cursor-pointer accent-[#49BBBD]' />
+            <input
+              type='checkbox'
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              className='h-4 w-4 cursor-pointer accent-[#49BBBD]'
+            />
             Remember me
           </label>
           <a href='#' className='text-[#49BBBD] hover:underline'>
@@ -113,13 +123,23 @@ export default function FormLogin() {
           </a>
         </Item>
         <Appear as='div' variant='up' className='flex w-full flex-col sm:items-end'>
+          {error && (
+            <Item
+              as='p'
+              variant='up'
+              className='mb-3 w-full text-center font-[Poppins] text-sm text-[red]'
+            >
+              {error.message}
+            </Item>
+          )}
           <Item
             as='button'
             type='submit'
+            disabled={isPending}
             {...press.button}
-            className='h-12 w-full cursor-pointer rounded-full bg-[#49BBBD] font-[Poppins] text-lg font-medium text-white shadow-md transition-all hover:bg-[#3EA5A6] sm:w-[180px]'
+            className='h-12 w-full cursor-pointer rounded-full bg-[#49BBBD] font-[Poppins] text-lg font-medium text-white shadow-md transition-colors hover:bg-[#3EA5A6] sm:w-[180px] disabled:opacity-60'
           >
-            Login
+            {isPending ? 'Logging in...' : 'Login'}
           </Item>
         </Appear>
       </Stagger>

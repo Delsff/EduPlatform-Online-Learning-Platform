@@ -1,6 +1,6 @@
-import { type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { motion, type HTMLMotionProps } from 'motion/react';
-import { variantMap, type VariantName } from './animations';
+import { ease, variantMap, viewportOnce, type VariantName } from './animations';
 
 type Tag =
   | 'div'
@@ -24,9 +24,13 @@ type BaseProps = {
   as?: Tag;
 };
 
+type Amount = 'some' | 'all' | number;
+
+const InsideAppear = createContext(false);
+
 type StaggerProps = BaseProps & {
   trigger?: 'view' | 'load';
-  amount?: number;
+  amount?: Amount;
   once?: boolean;
   stagger?: number;
   delay?: number;
@@ -37,10 +41,10 @@ export const Stagger = ({
   className,
   as = 'div',
   trigger = 'view',
-  amount = 0.2,
+  amount = viewportOnce.amount,
   once = true,
-  stagger = 0.12,
-  delay = 0.2,
+  stagger = 0.08,
+  delay = 0.05,
   ...rest
 }: StaggerProps) => {
   const Tag = (motion as Record<string, any>)[as];
@@ -48,20 +52,22 @@ export const Stagger = ({
     hidden: {},
     show: { transition: { staggerChildren: stagger, delayChildren: delay } },
   };
+  const content = <InsideAppear.Provider value={false}>{children}</InsideAppear.Provider>;
+
   return trigger === 'load' ? (
     <Tag variants={variants} initial='hidden' animate='show' className={className} {...rest}>
-      {children}
+      {content}
     </Tag>
   ) : (
     <Tag
       variants={variants}
       initial='hidden'
       whileInView='show'
-      viewport={{ once, amount }}
+      viewport={{ once, amount, margin: viewportOnce.margin }}
       className={className}
       {...rest}
     >
-      {children}
+      {content}
     </Tag>
   );
 };
@@ -72,8 +78,9 @@ type ItemProps = BaseProps & {
 
 export const Item = ({ children, className, as = 'div', variant = 'up', ...rest }: ItemProps) => {
   const Tag = (motion as Record<string, any>)[as];
+  const insideAppear = useContext(InsideAppear);
   return (
-    <Tag variants={variantMap[variant]} className={className} {...rest}>
+    <Tag variants={variantMap[insideAppear ? 'none' : variant]} className={className} {...rest}>
       {children}
     </Tag>
   );
@@ -82,7 +89,7 @@ export const Item = ({ children, className, as = 'div', variant = 'up', ...rest 
 type AppearProps = BaseProps & {
   variant?: VariantName;
   trigger?: 'view' | 'load';
-  amount?: number;
+  amount?: Amount;
   delay?: number;
 } & HTMLMotionProps<any>;
 
@@ -92,7 +99,7 @@ export const Appear = ({
   as = 'div',
   variant = 'up',
   trigger = 'view',
-  amount = 0.2,
+  amount = viewportOnce.amount,
   delay = 0,
   ...rest
 }: AppearProps) => {
@@ -107,13 +114,19 @@ export const Appear = ({
     className,
     ...rest,
   };
+  const content = <InsideAppear.Provider value={true}>{children}</InsideAppear.Provider>;
+
   return trigger === 'load' ? (
     <Tag {...shared} animate='show'>
-      {children}
+      {content}
     </Tag>
   ) : (
-    <Tag {...shared} whileInView='show' viewport={{ once: true, amount }}>
-      {children}
+    <Tag
+      {...shared}
+      whileInView='show'
+      viewport={{ once: true, amount, margin: viewportOnce.margin }}
+    >
+      {content}
     </Tag>
   );
 };
@@ -138,8 +151,9 @@ export const FloatingImage = ({
     alt={alt}
     aria-hidden={alt === '' ? true : undefined}
     initial={{ opacity: 0, x: fromX, y: fromY }}
-    animate={{ opacity: 1, x: 0, y: 0 }}
-    transition={{ duration: 0.6, ease: 'easeOut', delay }}
+    whileInView={{ opacity: 1, x: 0, y: 0 }}
+    viewport={{ once: true, amount: 'some' }}
+    transition={{ duration: 0.7, ease, delay }}
     className={className}
   />
 );

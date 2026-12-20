@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Appear } from '../RevealAnimation';
-import { OpenWindowStore } from '../../StoreOpen/OpenWindowLogin';
-import { OpenWindowStoreRegistr } from '../../StoreOpen/OpenWindowRegistation';
+import { AuthButtons } from './AuthButtons';
 import { BurgerLines, MobileMenu } from './MobileMenu';
 
 const navItems = [
@@ -67,8 +66,7 @@ export const Navbar = ({ variant = 'dark' }: { variant?: Variant }) => {
             ))}
           </ul>
           <div className='hidden gap-5 lg:flex'>
-            <OpenWindowStore variant={variant} />
-            <OpenWindowStoreRegistr variant={variant} />
+            <AuthButtons variant={variant} />
           </div>
           <button
             type='button'
@@ -83,8 +81,7 @@ export const Navbar = ({ variant = 'dark' }: { variant?: Variant }) => {
         </nav>
       </Appear>
       <MobileMenu open={menuOpen} items={navItems} onClose={close}>
-        <OpenWindowStore variant='dark' />
-        <OpenWindowStoreRegistr variant='dark' />
+        <AuthButtons variant='dark' />
       </MobileMenu>
     </>
   );

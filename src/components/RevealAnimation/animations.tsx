@@ -31,8 +31,8 @@ export const cardV = {
 
 export const viewportOnce = {
   once: true,
-  amount: 0.15,
-  margin: '0px 0px -60px 0px',
+  amount: 'some',
+  margin: '0px 0px -80px 0px',
 } as const;
 
 export const smoothSpring: Transition = {
@@ -81,12 +81,17 @@ export const container = {
 };
 
 export const fadeUp = {
-  hidden: { opacity: 0, y: 14 },
+  hidden: { opacity: 0, y: 20 },
   show: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.65, ease },
+    transition: { duration: 0.7, ease },
   },
+};
+
+export const none = {
+  hidden: {},
+  show: { transition: {} },
 };
 
 export const fadeLeft = {
@@ -150,6 +155,7 @@ export const variantMap = {
   slideLeft,
   slideRight,
   scale: scaleIn,
+  none,
 } as const;
 
 export type VariantName = keyof typeof variantMap;

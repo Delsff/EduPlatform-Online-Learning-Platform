@@ -1,6 +1,6 @@
-import { Footer } from '../componenths/firstPage/Footer';
-import { SecondHeader } from '../componenths/SecondPage/SecondHeader';
-import { SecondPageMain } from '../componenths/SecondPage/SecondPageMain/SecondPartSecondMain';
+import { Footer } from '../components/firstPage/Footer';
+import { SecondHeader } from '../components/SecondPage/SecondHeader';
+import { SecondPageMain } from '../components/SecondPage/SecondPageMain/SecondPartSecondMain';
 
 export const Courses = () => {
   return (

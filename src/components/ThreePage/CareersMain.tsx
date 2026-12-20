@@ -2,12 +2,18 @@ import { useState, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Appear, Stagger, Item } from '../RevealAnimation';
 import { useToggleWindow } from '../../store/Window';
+import { ComingSoonModal } from '../Modal/ComingSoonModal';
 
 export const CareersMain = () => {
   const [openAccordionIndex, setOpenAccordionIndex] = useState<number | null>(3);
   const testimonialsRef = useRef<HTMLDivElement>(null);
   const { openWindow } = useToggleWindow();
-
+  const [soonOpen, setSoonOpen] = useState(false);
+  const [platform, setPlatform] = useState<'Android' | 'iOS'>('Android');
+  const showSoon = (p: 'Android' | 'iOS') => {
+    setPlatform(p);
+    setSoonOpen(true);
+  };
   const scrollTestimonials = (direction: 'left' | 'right') => {
     if (testimonialsRef.current) {
       const scrollAmount = testimonialsRef.current.clientWidth;
@@ -260,6 +266,7 @@ export const CareersMain = () => {
             </svg>
           </motion.button>
         </div>
+        <ComingSoonModal open={soonOpen} onClose={() => setSoonOpen(false)} platform={platform} />
         <Appear
           variant='up'
           className='w-[92%] sm:w-full max-w-[1400px] h-auto bg-[#252641] rounded-3xl mx-auto mt-10 sm:mt-16 flex flex-col sm:flex-row justify-between items-center px-5 sm:px-10 py-8 sm:py-10 gap-6 shadow-xl'
@@ -271,7 +278,7 @@ export const CareersMain = () => {
             <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              onClick={() => alert('Redirecting to Google Play Store...')}
+              onClick={() => showSoon('Android')}
               className='w-full sm:w-[200px] lg:w-[254px] h-12 sm:h-[63px] flex items-center gap-2 bg-[#2196F3] text-white px-5 py-3 rounded-full font-medium hover:opacity-90 transition justify-center cursor-pointer'
             >
               <svg
@@ -287,7 +294,7 @@ export const CareersMain = () => {
             <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              onClick={() => alert('Redirecting to Apple App Store...')}
+              onClick={() => showSoon('iOS')}
               className='w-full sm:w-[200px] lg:w-[254px] h-12 sm:h-[63px] flex items-center gap-2 bg-[#49BBBD] text-white px-5 py-3 rounded-full font-medium hover:opacity-90 transition justify-center cursor-pointer'
             >
               <svg
