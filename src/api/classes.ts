@@ -11,10 +11,10 @@ export const SUBJECTS = [
 
 export interface ClassSettings {
   title: string;
-  subject: string;
-  description: string;
-  maxStudents: number;
-  isOpen: boolean;
+  subject?: string;
+  description?: string;
+  maxStudents?: number;
+  isOpen?: boolean;
 }
 
 export interface MyClass {
